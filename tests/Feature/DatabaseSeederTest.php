@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Achievement;
 use App\Models\Competition;
 use App\Models\CompetitionCategory;
 use App\Models\Lecturer;
@@ -87,5 +88,26 @@ class DatabaseSeederTest extends TestCase
 
         $this->assertTrue($competition->level->competitions->contains($competition));
         $this->assertTrue($competition->category->competitions->contains($competition));
+    }
+
+    public function test_demo_student_has_an_achievement_in_every_status(): void
+    {
+        $student = Student::where('slug', 'marsha-valerie')->first();
+
+        $this->assertEqualsCanonicalizing(
+            Achievement::STATUSES,
+            $student->achievements->pluck('status')->all()
+        );
+    }
+
+    public function test_seeded_achievement_has_its_related_data(): void
+    {
+        $achievement = Achievement::first();
+
+        $this->assertSame('Ketua', $achievement->students->first()->pivot->role);
+        $this->assertCount(1, $achievement->placements);
+        $this->assertCount(1, $achievement->lecturers);
+        $this->assertCount(2, $achievement->members->first()->skills);
+        $this->assertNotNull($achievement->competition);
     }
 }

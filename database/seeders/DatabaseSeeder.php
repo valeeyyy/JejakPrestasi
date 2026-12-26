@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             PlacementSeeder::class,
             SkillSeeder::class,
             UserSeeder::class,
+            AchievementSeeder::class,
         ]);
     }
 }

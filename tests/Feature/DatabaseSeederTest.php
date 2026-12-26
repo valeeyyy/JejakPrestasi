@@ -6,6 +6,7 @@ use App\Models\CompetitionCategory;
 use App\Models\Lecturer;
 use App\Models\Level;
 use App\Models\Placement;
+use App\Models\Student;
 use App\Models\StudyProgram;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -68,5 +69,14 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame(2, CompetitionCategory::count());
         $this->assertTrue(Placement::where('rank_order', 1)->first()->is_winner);
         $this->assertFalse(Placement::where('name', 'Finalis')->first()->is_winner);
+    }
+
+    public function test_student_profile_is_linked_to_its_account(): void
+    {
+        $student = Student::where('slug', 'marsha-valerie')->first();
+
+        $this->assertTrue($student->user->isStudent());
+        $this->assertTrue($student->user->student->is($student));
+        $this->assertSame('Informatika', $student->studyProgram->name);
     }
 }

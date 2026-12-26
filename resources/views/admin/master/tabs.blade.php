@@ -2,6 +2,9 @@
     $tabs = [
         'admin.faculties' => 'Fakultas',
         'admin.study-programs' => 'Program Studi',
+        'admin.levels' => 'Tingkat Lomba',
+        'admin.categories' => 'Kategori Lomba',
+        'admin.placements' => 'Peringkat',
     ];
 @endphp
 

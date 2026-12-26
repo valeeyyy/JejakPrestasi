@@ -51,7 +51,7 @@ class MasterDataTest extends TestCase
 
     public function test_every_master_page_opens(): void
     {
-        foreach (['faculties', 'study-programs'] as $page) {
+        foreach (['faculties', 'study-programs', 'levels', 'categories', 'placements'] as $page) {
             $this->actingAs($this->admin)->get(route("admin.{$page}.index"))->assertOk();
             $this->actingAs($this->admin)->get(route("admin.{$page}.create"))->assertOk();
         }

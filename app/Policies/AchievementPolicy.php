@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\Achievement;
+use App\Models\User;
+
+class AchievementPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $user->student !== null;
+    }
+
+    public function view(User $user, Achievement $achievement): bool
+    {
+        return $user->isAdmin() || $this->isMember($user, $achievement);
+    }
+
+    private function isMember(User $user, Achievement $achievement): bool
+    {
+        return $user->student !== null
+            && $achievement->students()->whereKey($user->student->id)->exists();
+    }
+}

@@ -1,0 +1,87 @@
+@extends('shared.page')
+
+@section('title', $achievement->competition->name)
+
+@section('header')
+    <div>
+        <div class="mb-2 flex flex-wrap items-center gap-2">
+            @include('student.achievements.status', ['status' => $achievement->status])
+            <span class="rounded bg-orange-50 px-2 py-0.5 text-xs font-semibold text-orange-700">{{ $achievement->competition->level->name }}</span>
+            <span class="rounded bg-gray-200 px-2 py-0.5 text-xs font-semibold text-gray-700">{{ $achievement->competition->category->name }}</span>
+        </div>
+        <h1 class="text-2xl font-bold">{{ $achievement->competition->name }}</h1>
+        <p class="text-sm text-gray-500">{{ $achievement->competition->organizer }} · {{ $achievement->competition->start_date->translatedFormat('d M Y') }} - {{ $achievement->competition->end_date->translatedFormat('d M Y') }}</p>
+    </div>
+@endsection
+
+@section('content')
+    @if ($achievement->verification_note)
+        <div class="mb-6 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+            <span class="font-semibold">Catatan SA:</span> {{ $achievement->verification_note }}
+        </div>
+    @endif
+
+    <div class="grid gap-6 lg:grid-cols-3">
+        <div class="space-y-6 lg:col-span-2">
+            <section class="rounded-lg bg-white p-5 shadow-sm">
+                <h2 class="mb-4 font-bold text-orange-600">Hasil</h2>
+                <div class="flex flex-wrap gap-2">
+                    @foreach ($achievement->placements as $placement)
+                        <span class="rounded-full bg-orange-600 px-3 py-1 text-sm font-semibold text-white">{{ $placement->name }}</span>
+                    @endforeach
+                </div>
+                @if ($detail = $achievement->placements->first()?->pivot->title_detail)
+                    <p class="mt-2 text-sm text-gray-600">{{ $detail }}</p>
+                @endif
+                <p class="mt-4 text-sm leading-relaxed text-gray-700">{{ $achievement->description }}</p>
+            </section>
+
+            <section class="rounded-lg bg-white p-5 shadow-sm">
+                <h2 class="mb-4 font-bold text-orange-600">Anggota tim</h2>
+                <ul class="divide-y divide-gray-100">
+                    @foreach ($achievement->students as $member)
+                        <li class="flex items-center justify-between py-3">
+                            <div class="flex items-center gap-3">
+                                <span class="grid h-9 w-9 place-items-center rounded-full bg-orange-100 text-sm font-bold text-orange-700">{{ \Illuminate\Support\Str::of($member->user->name)->explode(' ')->take(2)->map(fn ($w) => $w[0])->join('') }}</span>
+                                <span>
+                                    <span class="block font-medium">{{ $member->user->name }}</span>
+                                    <span class="block text-xs text-gray-500">{{ $member->pivot->role }}</span>
+                                </span>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        </div>
+
+        <div class="space-y-6">
+            <section class="rounded-lg bg-white p-5 shadow-sm">
+                <h2 class="mb-4 font-bold text-orange-600">Dosen pembimbing</h2>
+                @forelse ($achievement->lecturers as $lecturer)
+                    <p class="text-sm"><span class="text-gray-500">Pembimbing {{ $lecturer->pivot->advisor_order }}:</span> {{ $lecturer->full_name }}</p>
+                @empty
+                    <p class="text-sm text-gray-500">Tanpa dosen pembimbing.</p>
+                @endforelse
+            </section>
+
+            <section class="rounded-lg bg-white p-5 shadow-sm">
+                <h2 class="mb-4 font-bold text-orange-600">Bukti</h2>
+                <ul class="space-y-2 text-sm">
+                    @forelse ($achievement->documents as $doc)
+                        <li><a href="{{ asset('storage/'.$doc->file_path) }}" target="_blank" class="font-medium text-orange-600 hover:underline">{{ $doc->type === 'certificate' ? 'Sertifikat' : 'Foto dokumentasi' }} &nearr;</a></li>
+                    @empty
+                        <li class="text-gray-500">Belum ada file.</li>
+                    @endforelse
+                </ul>
+            </section>
+
+            <section class="rounded-lg bg-white p-5 shadow-sm">
+                <h2 class="mb-4 font-bold text-orange-600">Riwayat</h2>
+                <dl class="space-y-1 text-sm">
+                    <div><dt class="inline text-gray-500">Dibuat oleh:</dt> <dd class="inline">{{ $achievement->creator->name }}</dd></div>
+                    <div><dt class="inline text-gray-500">Terakhir diubah:</dt> <dd class="inline">{{ $achievement->editor?->name ?? '-' }}, {{ $achievement->updated_at->diffForHumans() }}</dd></div>
+                </dl>
+            </section>
+        </div>
+    </div>
+@endsection

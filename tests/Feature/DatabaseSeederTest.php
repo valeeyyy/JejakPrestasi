@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Lecturer;
 use App\Models\StudyProgram;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -43,5 +44,15 @@ class DatabaseSeederTest extends TestCase
 
         $this->assertSame('School of Information Technology', $studyProgram->faculty->name);
         $this->assertTrue($studyProgram->faculty->studyPrograms->contains($studyProgram));
+    }
+
+    public function test_lecturer_full_name_includes_the_titles(): void
+    {
+        $withBothTitles = Lecturer::where('name', 'Budi Santoso')->first();
+        $withBackTitle = Lecturer::where('name', 'Andi Pratama')->first();
+
+        $this->assertSame('Dr. Budi Santoso, S.T., M.T.', $withBothTitles->full_name);
+        $this->assertSame('Andi Pratama, S.Kom., M.Kom.', $withBackTitle->full_name);
+        $this->assertSame('Informatika', $withBothTitles->studyProgram->name);
     }
 }

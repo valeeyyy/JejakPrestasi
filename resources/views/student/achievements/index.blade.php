@@ -41,6 +41,9 @@
                 </div>
                 <div class="flex shrink-0 gap-2">
                     <a href="{{ route('student.achievements.show', $achievement) }}" class="inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-semibold border border-gray-200 bg-white text-gray-700 hover:bg-gray-50">Detail</a>
+                    @can('update', $achievement)
+                        <a href="{{ route('student.achievements.edit', $achievement) }}" class="inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700">{{ $achievement->status === 'revision' ? 'Perbaiki' : 'Ubah' }}</a>
+                    @endcan
                 </div>
             </article>
         @empty

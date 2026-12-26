@@ -84,6 +84,53 @@ class AchievementController extends Controller
         return view('student.achievements.show', compact('achievement'));
     }
 
+    public function edit(Achievement $achievement): View
+    {
+        Gate::authorize('update', $achievement);
+
+        return view('student.achievements.form', $this->formData($achievement->load(['competition', 'placements', 'lecturers', 'students', 'documents'])));
+    }
+
+    public function update(AchievementRequest $request, Achievement $achievement): RedirectResponse
+    {
+        Gate::authorize('update', $achievement);
+
+        DB::transaction(function () use ($request, $achievement) {
+            $achievement->competition->update($this->competitionData($request));
+
+            $achievement->update([
+                'description' => $request->validated('description'),
+                'updated_by' => $request->user()->id,
+                'status' => 'pending',
+            ]);
+
+            $this->syncRelations($achievement, $request);
+
+            $this->syncMembers($achievement, $request);
+            $this->storeFiles($achievement, $request);
+        });
+
+        return redirect()->route('student.achievements.show', $achievement)
+            ->with('success', 'Perubahan tersimpan dan prestasi dikirim ulang untuk diverifikasi.');
+    }
+
+    public function destroy(Achievement $achievement): RedirectResponse
+    {
+        Gate::authorize('delete', $achievement);
+
+        DB::transaction(function () use ($achievement) {
+            Storage::disk('public')->delete($achievement->documents->pluck('file_path')->all());
+            $competition = $achievement->competition;
+            $achievement->delete();
+
+            if (! $competition->achievements()->exists()) {
+                $competition->delete();
+            }
+        });
+
+        return redirect()->route('student.achievements.index')->with('success', 'Prestasi berhasil dihapus.');
+    }
+
     private function formData(Achievement $achievement): array
     {
         $self = auth()->user()->student;
@@ -128,6 +175,19 @@ class AchievementController extends Controller
             }
         }
         $achievement->lecturers()->sync($advisors);
+    }
+
+    private function syncMembers(Achievement $achievement, AchievementRequest $request): void
+    {
+        $leaderId = $achievement->students()->wherePivot('role', 'Ketua')->first()->id;
+        $editorId = $request->user()->student->id;
+
+        $members = collect($request->validated('members', []))
+            ->push($editorId)
+            ->mapWithKeys(fn ($id) => [$id => ['role' => 'Anggota']])
+            ->put($leaderId, ['role' => 'Ketua']);
+
+        $achievement->students()->sync($members);
     }
 
     private function storeFiles(Achievement $achievement, AchievementRequest $request): void

@@ -76,6 +76,18 @@ class AchievementInputTest extends TestCase
             ->assertSessionHasErrors(['competition_name', 'placements', 'certificate']);
     }
 
+    public function test_only_the_creator_can_delete(): void
+    {
+        $lead = Student::where('slug', 'marsha-valerie')->first();
+        $mate = Student::whereKeyNot($lead->id)->first();
+        $this->actingAs($lead->user)->post(route('student.achievements.store'), $this->payload(['members' => [$mate->id]]));
+        $achievement = Achievement::latest('id')->first();
+
+        $this->actingAs($mate->user)->delete(route('student.achievements.destroy', $achievement))->assertForbidden();
+        $this->actingAs($lead->user)->delete(route('student.achievements.destroy', $achievement))->assertRedirect();
+        $this->assertModelMissing($achievement);
+    }
+
     public function test_admin_cannot_open_student_pages(): void
     {
         $admin = User::where('role', 'admin')->first();
@@ -93,5 +105,35 @@ class AchievementInputTest extends TestCase
         $this->actingAs($student->user)
             ->post(route('student.achievements.store'), $this->payload(['lecturer_1' => null]))
             ->assertSessionHasErrors('lecturer_1');
+    }
+
+    public function test_teammate_edit_keeps_the_team_and_resubmits(): void
+    {
+        [$lead, $mate, $removed] = Student::take(3)->get()->all();
+        $this->actingAs($lead->user)->post(route('student.achievements.store'), $this->payload(['members' => [$mate->id, $removed->id]]));
+        $achievement = Achievement::latest('id')->first();
+        $achievement->update(['status' => 'revision']);
+
+        $this->actingAs($mate->user)
+            ->put(route('student.achievements.update', $achievement), $this->payload(['members' => [(string) $lead->id], 'certificate' => null]))
+            ->assertRedirect(route('student.achievements.show', $achievement));
+
+        $achievement->refresh();
+        $this->assertSame('pending', $achievement->status);
+        $this->assertSame($mate->user_id, $achievement->updated_by);
+        $this->assertEqualsCanonicalizing(
+            [$lead->id => 'Ketua', $mate->id => 'Anggota'],
+            $achievement->students->pluck('pivot.role', 'id')->all()
+        );
+        $this->assertCount(1, $achievement->documents);
+    }
+
+    public function test_approved_achievement_cannot_be_edited(): void
+    {
+        $student = Student::where('slug', 'marsha-valerie')->first();
+        $approved = $student->achievements->firstWhere('status', 'approved');
+
+        $this->actingAs($student->user)->get(route('student.achievements.edit', $approved))->assertForbidden();
+        $this->actingAs($student->user)->get(route('student.achievements.edit', $student->achievements->firstWhere('status', 'revision')))->assertOk();
     }
 }

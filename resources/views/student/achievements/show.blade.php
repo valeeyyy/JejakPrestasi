@@ -12,6 +12,17 @@
         <h1 class="text-2xl font-bold">{{ $achievement->competition->name }}</h1>
         <p class="text-sm text-gray-500">{{ $achievement->competition->organizer }} · {{ $achievement->competition->start_date->translatedFormat('d M Y') }} - {{ $achievement->competition->end_date->translatedFormat('d M Y') }}</p>
     </div>
+    <div class="flex gap-2">
+        @can('update', $achievement)
+            <a href="{{ route('student.achievements.edit', $achievement) }}" class="inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700">Ubah</a>
+        @endcan
+        @can('delete', $achievement)
+            <form method="POST" action="{{ route('student.achievements.destroy', $achievement) }}" onsubmit="return confirm('Hapus prestasi ini untuk semua anggota tim?')">
+                @csrf @method('DELETE')
+                <button class="inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-semibold bg-red-600 text-white hover:bg-red-700" type="submit">Hapus</button>
+            </form>
+        @endcan
+    </div>
 @endsection
 
 @section('content')

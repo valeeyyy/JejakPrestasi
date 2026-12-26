@@ -22,6 +22,16 @@ class AchievementPolicy
         return $user->isAdmin() || $this->isMember($user, $achievement);
     }
 
+    public function update(User $user, Achievement $achievement): bool
+    {
+        return $this->isMember($user, $achievement) && $achievement->isEditable();
+    }
+
+    public function delete(User $user, Achievement $achievement): bool
+    {
+        return $achievement->created_by === $user->id && $achievement->isEditable();
+    }
+
     private function isMember(User $user, Achievement $achievement): bool
     {
         return $user->student !== null

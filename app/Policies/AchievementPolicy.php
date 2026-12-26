@@ -12,6 +12,11 @@ class AchievementPolicy
         return $user->student !== null;
     }
 
+    public function create(User $user): bool
+    {
+        return $user->student !== null;
+    }
+
     public function view(User $user, Achievement $achievement): bool
     {
         return $user->isAdmin() || $this->isMember($user, $achievement);

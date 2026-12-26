@@ -23,5 +23,5 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 });
 
 Route::middleware('auth')->prefix('student')->name('student.')->group(function () {
-    Route::resource('achievements', AchievementController::class)->only(['index', 'show']);
+    Route::resource('achievements', AchievementController::class)->only(['index', 'create', 'store', 'show']);
 });

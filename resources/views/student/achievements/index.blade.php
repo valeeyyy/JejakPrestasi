@@ -7,6 +7,7 @@
         <h1 class="text-2xl font-bold">Prestasi Saya</h1>
         <p class="mt-1 text-sm text-gray-500">Semua prestasi kamu, termasuk lomba tim yang diinput temanmu.</p>
     </div>
+    <a href="{{ route('student.achievements.create') }}" class="inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700">+ Input prestasi</a>
 @endsection
 
 @section('content')
@@ -47,6 +48,7 @@
                 <div class="py-10 text-center">
                     <p class="font-semibold">Belum ada prestasi di sini.</p>
                     <p class="mt-1 text-sm text-gray-500">Mulai catat lomba pertamamu, lomba tim cukup diinput satu orang.</p>
+                    <a href="{{ route('student.achievements.create') }}" class="inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700 mt-4">Input prestasi</a>
                 </div>
             </section>
         @endforelse

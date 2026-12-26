@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\StudyProgram;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,5 +35,13 @@ class DatabaseSeederTest extends TestCase
 
         $this->assertTrue($user->fresh()->isStudent());
         $this->assertSoftDeleted($user);
+    }
+
+    public function test_study_program_belongs_to_a_faculty(): void
+    {
+        $studyProgram = StudyProgram::where('name', 'Informatika')->first();
+
+        $this->assertSame('School of Information Technology', $studyProgram->faculty->name);
+        $this->assertTrue($studyProgram->faculty->studyPrograms->contains($studyProgram));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Competition;
 use App\Models\CompetitionCategory;
 use App\Models\Lecturer;
 use App\Models\Level;
@@ -78,5 +79,13 @@ class DatabaseSeederTest extends TestCase
         $this->assertTrue($student->user->isStudent());
         $this->assertTrue($student->user->student->is($student));
         $this->assertSame('Informatika', $student->studyProgram->name);
+    }
+
+    public function test_competition_belongs_to_a_level_and_a_category(): void
+    {
+        $competition = Competition::factory()->create();
+
+        $this->assertTrue($competition->level->competitions->contains($competition));
+        $this->assertTrue($competition->category->competitions->contains($competition));
     }
 }

@@ -5,6 +5,7 @@
         'admin.levels' => 'Tingkat Lomba',
         'admin.categories' => 'Kategori Lomba',
         'admin.placements' => 'Peringkat',
+        'admin.lecturers' => 'Dosen Pembimbing',
     ];
 @endphp
 

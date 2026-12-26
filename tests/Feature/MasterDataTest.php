@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Faculty;
+use App\Models\Lecturer;
+use App\Models\StudyProgram;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -51,9 +53,30 @@ class MasterDataTest extends TestCase
 
     public function test_every_master_page_opens(): void
     {
-        foreach (['faculties', 'study-programs', 'levels', 'categories', 'placements'] as $page) {
+        foreach (['faculties', 'study-programs', 'levels', 'categories', 'placements', 'lecturers'] as $page) {
             $this->actingAs($this->admin)->get(route("admin.{$page}.index"))->assertOk();
             $this->actingAs($this->admin)->get(route("admin.{$page}.create"))->assertOk();
         }
+    }
+
+    public function test_admin_can_update_and_delete_an_unused_lecturer(): void
+    {
+        $lecturer = Lecturer::create([
+            'study_program_id' => StudyProgram::first()->id,
+            'name' => 'Dewi Lestari',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.lecturers.update', $lecturer), [
+                'study_program_id' => $lecturer->study_program_id,
+                'front_title' => 'Dr.',
+                'name' => 'Dewi Lestari',
+                'back_title' => 'M.Kom.',
+            ])
+            ->assertRedirect(route('admin.lecturers.index'));
+        $this->assertSame('Dr. Dewi Lestari, M.Kom.', $lecturer->fresh()->full_name);
+
+        $this->actingAs($this->admin)->delete(route('admin.lecturers.destroy', $lecturer))->assertRedirect();
+        $this->assertModelMissing($lecturer);
     }
 }

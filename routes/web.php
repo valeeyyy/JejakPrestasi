@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CompetitionCategoryController;
 use App\Http\Controllers\Admin\FacultyController;
+use App\Http\Controllers\Admin\LecturerController;
 use App\Http\Controllers\Admin\LevelController;
 use App\Http\Controllers\Admin\PlacementController;
 use App\Http\Controllers\Admin\StudyProgramController;
@@ -17,4 +18,5 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('levels', LevelController::class)->except('show');
     Route::resource('categories', CompetitionCategoryController::class)->except('show');
     Route::resource('placements', PlacementController::class)->except('show');
+    Route::resource('lecturers', LecturerController::class)->except('show');
 });

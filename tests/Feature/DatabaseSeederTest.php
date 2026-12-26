@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\CompetitionCategory;
 use App\Models\Lecturer;
+use App\Models\Level;
+use App\Models\Placement;
 use App\Models\StudyProgram;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -54,5 +57,16 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame('Dr. Budi Santoso, S.T., M.T.', $withBothTitles->full_name);
         $this->assertSame('Andi Pratama, S.Kom., M.Kom.', $withBackTitle->full_name);
         $this->assertSame('Informatika', $withBothTitles->studyProgram->name);
+    }
+
+    public function test_competition_options_are_seeded_in_order(): void
+    {
+        $this->assertSame(
+            ['Regional', 'Nasional', 'Internasional'],
+            Level::orderBy('sort_order')->pluck('name')->all()
+        );
+        $this->assertSame(2, CompetitionCategory::count());
+        $this->assertTrue(Placement::where('rank_order', 1)->first()->is_winner);
+        $this->assertFalse(Placement::where('name', 'Finalis')->first()->is_winner);
     }
 }

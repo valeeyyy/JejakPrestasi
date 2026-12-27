@@ -27,4 +27,7 @@ Route::middleware('auth')->prefix('student')->name('student.')->group(function (
     Route::resource('achievements', AchievementController::class);
     Route::get('achievements/{achievement}/experience', [ExperienceController::class, 'edit'])->name('experience.edit');
     Route::put('achievements/{achievement}/experience', [ExperienceController::class, 'update'])->name('experience.update');
+    Route::post('achievements/{achievement}/experience/paraphrase', [ExperienceController::class, 'paraphrase'])
+        ->middleware('throttle:10,60')
+        ->name('experience.paraphrase');
 });

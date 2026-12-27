@@ -7,11 +7,14 @@ use App\Http\Requests\ExperienceRequest;
 use App\Models\Achievement;
 use App\Models\AchievementStudent;
 use App\Models\Skill;
+use App\Services\GeminiParaphraser;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use RuntimeException;
 
 class ExperienceController extends Controller
 {
@@ -44,6 +47,20 @@ class ExperienceController extends Controller
 
         return redirect()->route('student.achievements.show', $achievement)
             ->with('success', 'Pengalamanmu tersimpan. Data teman satu tim tidak berubah.');
+    }
+
+    public function paraphrase(Request $request, Achievement $achievement, GeminiParaphraser $gemini): JsonResponse
+    {
+        $member = $this->member($request, $achievement);
+        $data = $request->validate(['experience' => 'required|string|min:30|max:3000'], [], ['experience' => 'cerita pengalaman']);
+
+        try {
+            $text = $gemini->paraphrase($data['experience'], $achievement->competition->name, $member->role);
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['text' => $text]);
     }
 
     private function member(Request $request, Achievement $achievement): AchievementStudent

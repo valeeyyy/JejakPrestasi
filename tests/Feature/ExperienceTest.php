@@ -7,6 +7,7 @@ use App\Models\Skill;
 use App\Models\Student;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ExperienceTest extends TestCase
@@ -55,5 +56,30 @@ class ExperienceTest extends TestCase
         $outsider = Student::whereNotIn('id', [$this->lead->id, $this->mate->id])->first();
 
         $this->actingAs($outsider->user)->get(route('student.experience.edit', $this->achievement))->assertForbidden();
+    }
+
+    public function test_paraphrase_returns_suggestion_without_saving(): void
+    {
+        config(['services.gemini.key' => 'test-key']);
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::response([
+            'candidates' => [['content' => ['parts' => [['text' => 'Versi rapi dari AI.']]]]],
+        ])]);
+
+        $this->actingAs($this->lead->user)
+            ->postJson(route('student.experience.paraphrase', $this->achievement), ['experience' => str_repeat('Cerita lomba saya. ', 3)])
+            ->assertOk()
+            ->assertJson(['text' => 'Versi rapi dari AI.']);
+
+        $this->assertNull($this->achievement->members()->where('student_id', $this->lead->id)->value('experience_paraphrased'));
+    }
+
+    public function test_paraphrase_without_api_key_shows_clear_message(): void
+    {
+        config(['services.gemini.key' => null]);
+
+        $this->actingAs($this->lead->user)
+            ->postJson(route('student.experience.paraphrase', $this->achievement), ['experience' => str_repeat('Cerita lomba saya. ', 3)])
+            ->assertStatus(422)
+            ->assertJsonFragment(['message' => 'Fitur AI belum diaktifkan. Admin perlu mengisi GEMINI_API_KEY di file .env.']);
     }
 }

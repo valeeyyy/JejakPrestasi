@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\LevelController;
 use App\Http\Controllers\Admin\PlacementController;
 use App\Http\Controllers\Admin\StudyProgramController;
 use App\Http\Controllers\Student\AchievementController;
+use App\Http\Controllers\Student\ExperienceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -24,4 +25,6 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
 Route::middleware('auth')->prefix('student')->name('student.')->group(function () {
     Route::resource('achievements', AchievementController::class);
+    Route::get('achievements/{achievement}/experience', [ExperienceController::class, 'edit'])->name('experience.edit');
+    Route::put('achievements/{achievement}/experience', [ExperienceController::class, 'update'])->name('experience.update');
 });

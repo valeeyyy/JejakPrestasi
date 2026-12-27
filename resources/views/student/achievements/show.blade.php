@@ -47,6 +47,24 @@
                 <p class="mt-4 text-sm leading-relaxed text-gray-700">{{ $achievement->description }}</p>
             </section>
 
+            @php($mine = $achievement->students->firstWhere('id', auth()->user()->student?->id))
+            @if ($mine)
+                <section class="rounded-lg bg-white p-5 shadow-sm">
+                    <h2 class="mb-4 font-bold text-orange-600">Pengalaman saya</h2>
+                    @if ($mine->pivot->experience)
+                        <p class="text-sm font-semibold text-gray-500">{{ $mine->pivot->role }}</p>
+                        <p class="mt-2 text-sm leading-relaxed whitespace-pre-line text-gray-700">{{ $mine->pivot->experience_paraphrased ?: $mine->pivot->experience }}</p>
+                        @if ($mine->pivot->reflection)
+                            <p class="mt-3 border-l-4 border-orange-500 pl-3 text-sm text-gray-600 italic">{{ $mine->pivot->reflection }}</p>
+                        @endif
+                        <a href="{{ route('student.experience.edit', $achievement) }}" class="inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-semibold border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 mt-4">Ubah pengalaman</a>
+                    @else
+                        <p class="text-sm text-gray-600">Kamu belum menceritakan pengalamanmu di lomba ini. Cerita inilah yang nanti tampil di profil dan CV.</p>
+                        <a href="{{ route('student.experience.edit', $achievement) }}" class="inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700 mt-4">Isi pengalaman saya</a>
+                    @endif
+                </section>
+            @endif
+
             <section class="rounded-lg bg-white p-5 shadow-sm">
                 <h2 class="mb-4 font-bold text-orange-600">Anggota tim</h2>
                 <ul class="divide-y divide-gray-100">

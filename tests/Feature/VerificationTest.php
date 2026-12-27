@@ -31,6 +31,49 @@ class VerificationTest extends TestCase
             ->assertSee($pending->competition->name);
     }
 
+    public function test_approve_records_verifier_and_time(): void
+    {
+        $achievement = Achievement::pending()->first();
+
+        $this->actingAs($this->admin)
+            ->patch(route('admin.verifications.update', $achievement), ['decision' => 'approved'])
+            ->assertRedirect(route('admin.verifications.index'));
+
+        $achievement->refresh();
+        $this->assertSame('approved', $achievement->status);
+        $this->assertSame($this->admin->id, $achievement->verified_by);
+        $this->assertNotNull($achievement->verified_at);
+    }
+
+    public function test_revision_requires_a_note(): void
+    {
+        $achievement = Achievement::pending()->first();
+
+        $this->actingAs($this->admin)
+            ->patch(route('admin.verifications.update', $achievement), ['decision' => 'revision'])
+            ->assertSessionHasErrors('verification_note');
+
+        $this->assertSame('pending', $achievement->fresh()->status);
+    }
+
+    public function test_already_decided_achievement_cannot_be_verified_again(): void
+    {
+        $achievement = Achievement::approved()->first();
+
+        $this->actingAs($this->admin)
+            ->patch(route('admin.verifications.update', $achievement), ['decision' => 'rejected', 'verification_note' => 'x'])
+            ->assertForbidden();
+    }
+
+    public function test_student_cannot_verify(): void
+    {
+        $student = Student::first();
+
+        $this->actingAs($student->user)
+            ->patch(route('admin.verifications.update', Achievement::pending()->first()), ['decision' => 'approved'])
+            ->assertForbidden();
+    }
+
     public function test_only_admin_can_open_the_review_pages(): void
     {
         $achievement = Achievement::pending()->first();

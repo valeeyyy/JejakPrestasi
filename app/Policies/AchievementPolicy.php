@@ -37,6 +37,11 @@ class AchievementPolicy
         return $user->isAdmin();
     }
 
+    public function verify(User $user, Achievement $achievement): bool
+    {
+        return $user->isAdmin() && $achievement->status === 'pending';
+    }
+
     private function isMember(User $user, Achievement $achievement): bool
     {
         return $user->student !== null

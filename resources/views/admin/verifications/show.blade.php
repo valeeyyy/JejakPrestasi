@@ -61,6 +61,25 @@
         </div>
 
         <div>
+            @can('verify', $achievement)
+                <section class="rounded-lg bg-white p-5 shadow-sm">
+                    <h2 class="mb-4 font-bold text-orange-600">Keputusan</h2>
+                    <form method="POST" action="{{ route('admin.verifications.update', $achievement) }}" class="space-y-4">
+                        @csrf @method('PATCH')
+                        <div class="space-y-2">
+                            @foreach (['approved' => ['Setujui', 'Tampil di profil dan dihitung di dashboard.'], 'revision' => ['Minta revisi', 'Mahasiswa memperbaiki lalu mengirim ulang.'], 'rejected' => ['Tolak', 'Tidak memenuhi syarat.']] as $key => [$label, $hint])
+                                <label class="flex cursor-pointer gap-3 rounded-md border border-gray-200 p-3 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50">
+                                    <input type="radio" name="decision" value="{{ $key }}" class="mt-1 accent-orange-600" @checked(old('decision') === $key) required>
+                                    <span><span class="block font-semibold">{{ $label }}</span><span class="block text-xs text-gray-500">{{ $hint }}</span></span>
+                                </label>
+                            @endforeach
+                            @error('decision')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                        @include('shared.field', ['name' => 'verification_note', 'label' => 'Catatan untuk mahasiswa', 'type' => 'textarea', 'hint' => 'Wajib untuk revisi dan penolakan.'])
+                        <button type="submit" class="inline-flex cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700 w-full">Simpan keputusan</button>
+                    </form>
+                </section>
+            @else
                 <section class="rounded-lg bg-white p-5 shadow-sm">
                     <h2 class="mb-4 font-bold text-orange-600">Hasil verifikasi</h2>
                     <dl class="space-y-2 text-sm">
@@ -69,6 +88,7 @@
                         <div><dt class="text-gray-500">Catatan</dt><dd>{{ $achievement->verification_note ?: '-' }}</dd></div>
                     </dl>
                 </section>
+            @endcan
         </div>
     </div>
 @endsection

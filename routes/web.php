@@ -23,7 +23,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('placements', PlacementController::class)->except('show');
     Route::resource('lecturers', LecturerController::class)->except('show');
     Route::resource('verifications', VerificationController::class)
-        ->only(['index', 'show'])
+        ->only(['index', 'show', 'update'])
         ->parameters(['verifications' => 'achievement']);
 });
 

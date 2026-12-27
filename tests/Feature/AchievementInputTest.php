@@ -136,4 +136,21 @@ class AchievementInputTest extends TestCase
         $this->actingAs($student->user)->get(route('student.achievements.edit', $approved))->assertForbidden();
         $this->actingAs($student->user)->get(route('student.achievements.edit', $student->achievements->firstWhere('status', 'revision')))->assertOk();
     }
+
+    public function test_edit_keeps_roles_that_members_have_changed(): void
+    {
+        [$lead, $mate, $newMember] = Student::take(3)->get()->all();
+        $this->actingAs($lead->user)->post(route('student.achievements.store'), $this->payload(['members' => [$mate->id]]));
+        $achievement = Achievement::latest('id')->first();
+        $achievement->members()->where('student_id', $lead->id)->update(['role' => 'Backend developer']);
+
+        $this->actingAs($lead->user)
+            ->put(route('student.achievements.update', $achievement), $this->payload(['members' => [$mate->id, $newMember->id]]))
+            ->assertRedirect();
+
+        $this->assertEqualsCanonicalizing(
+            [$lead->id => 'Backend developer', $mate->id => 'Anggota', $newMember->id => 'Anggota'],
+            $achievement->fresh()->students->pluck('pivot.role', 'id')->all()
+        );
+    }
 }

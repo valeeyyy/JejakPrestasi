@@ -105,7 +105,6 @@ class AchievementController extends Controller
             ]);
 
             $this->syncRelations($achievement, $request);
-
             $this->syncMembers($achievement, $request);
             $this->storeFiles($achievement, $request);
         });
@@ -179,15 +178,14 @@ class AchievementController extends Controller
 
     private function syncMembers(Achievement $achievement, AchievementRequest $request): void
     {
-        $leaderId = $achievement->students()->wherePivot('role', 'Ketua')->first()->id;
-        $editorId = $request->user()->student->id;
+        $currentIds = $achievement->students()->pluck('students.id');
+        $memberIds = collect($request->validated('members', []))
+            ->push($achievement->creator->student->id, $request->user()->student->id)
+            ->map(fn ($id) => (int) $id)
+            ->unique();
 
-        $members = collect($request->validated('members', []))
-            ->push($editorId)
-            ->mapWithKeys(fn ($id) => [$id => ['role' => 'Anggota']])
-            ->put($leaderId, ['role' => 'Ketua']);
-
-        $achievement->students()->sync($members);
+        $achievement->students()->detach($currentIds->diff($memberIds));
+        $achievement->students()->attach($memberIds->diff($currentIds), ['role' => 'Anggota']);
     }
 
     private function storeFiles(Achievement $achievement, AchievementRequest $request): void

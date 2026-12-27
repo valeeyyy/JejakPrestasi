@@ -4,7 +4,7 @@
     $editing = $achievement->exists;
     $competition = $achievement->competition;
     $selectedPlacements = collect(old('placements', $achievement->placements?->pluck('id')->all() ?? []))->map(fn ($id) => (int) $id);
-    $selectedMembers = collect(old('members', $editing ? $achievement->students->where('pivot.role', '!=', 'Ketua')->pluck('id')->all() : []))->map(fn ($id) => (int) $id);
+    $selectedMembers = collect(old('members', $editing ? $achievement->students->pluck('id')->all() : []))->map(fn ($id) => (int) $id);
     $advisor = fn ($order) => $achievement->lecturers?->firstWhere('pivot.advisor_order', $order)?->id;
 @endphp
 
@@ -75,7 +75,7 @@
         <div class="space-y-6">
             <section class="rounded-lg bg-white p-5 shadow-sm">
                 <h2 class="mb-4 font-bold text-orange-600">3. Anggota tim</h2>
-                <p class="mb-3 text-xs text-gray-500">Kamu otomatis tercatat sebagai ketua. Kosongkan jika lomba individu.</p>
+                <p class="mb-3 text-xs text-gray-500">{{ $editing ? 'Kamu dan pembuat prestasi ini selalu tercatat sebagai anggota.' : 'Kamu otomatis tercatat sebagai ketua. Kosongkan jika lomba individu.' }}</p>
                 <input type="search" placeholder="Cari nama atau prodi..." class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:border-orange-500 focus:outline-none mb-3" data-filter="#member-list">
                 <div id="member-list" class="max-h-72 space-y-1 overflow-y-auto pr-1">
                     @foreach ($classmates as $mate)

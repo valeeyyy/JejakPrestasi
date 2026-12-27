@@ -91,6 +91,18 @@ class Achievement extends Model
         return $query->whereHas('students', fn (Builder $q) => $q->whereKey($student->id));
     }
 
+    public function scopePending(Builder $query): Builder
+    {
+        return $query->where('status', 'pending');
+    }
+
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        return $query->when($term, fn (Builder $q) => $q->where(fn (Builder $q) => $q
+            ->whereHas('competition', fn (Builder $c) => $c->where('name', 'like', "%{$term}%"))
+            ->orWhereHas('students.user', fn (Builder $u) => $u->where('name', 'like', "%{$term}%"))));
+    }
+
     public function isEditable(): bool
     {
         return in_array($this->status, ['pending', 'revision'], true);

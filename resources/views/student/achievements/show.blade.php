@@ -5,7 +5,7 @@
 @section('header')
     <div>
         <div class="mb-2 flex flex-wrap items-center gap-2">
-            @include('student.achievements.status', ['status' => $achievement->status])
+            @include('shared.achievement-status', ['status' => $achievement->status])
             <span class="rounded bg-orange-50 px-2 py-0.5 text-xs font-semibold text-orange-700">{{ $achievement->competition->level->name }}</span>
             <span class="rounded bg-gray-200 px-2 py-0.5 text-xs font-semibold text-gray-700">{{ $achievement->competition->category->name }}</span>
         </div>

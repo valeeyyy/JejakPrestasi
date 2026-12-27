@@ -32,6 +32,11 @@ class AchievementPolicy
         return $achievement->created_by === $user->id && $achievement->isEditable();
     }
 
+    public function review(User $user): bool
+    {
+        return $user->isAdmin();
+    }
+
     private function isMember(User $user, Achievement $achievement): bool
     {
         return $user->student !== null

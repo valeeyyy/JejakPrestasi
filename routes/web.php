@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\LecturerController;
 use App\Http\Controllers\Admin\LevelController;
 use App\Http\Controllers\Admin\PlacementController;
 use App\Http\Controllers\Admin\StudyProgramController;
+use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\Student\AchievementController;
 use App\Http\Controllers\Student\ExperienceController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,9 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('categories', CompetitionCategoryController::class)->except('show');
     Route::resource('placements', PlacementController::class)->except('show');
     Route::resource('lecturers', LecturerController::class)->except('show');
+    Route::resource('verifications', VerificationController::class)
+        ->only(['index', 'show'])
+        ->parameters(['verifications' => 'achievement']);
 });
 
 Route::middleware('auth')->prefix('student')->name('student.')->group(function () {

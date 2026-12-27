@@ -28,7 +28,7 @@
                 {{ ['pending' => 'border-amber-400', 'revision' => 'border-sky-400', 'approved' => 'border-green-500', 'rejected' => 'border-red-400'][$achievement->status] }}">
                 <div class="min-w-0">
                     <div class="mb-1 flex flex-wrap items-center gap-2">
-                        @include('student.achievements.status', ['status' => $achievement->status])
+                        @include('shared.achievement-status', ['status' => $achievement->status])
                         <span class="rounded bg-orange-50 px-2 py-0.5 text-xs font-semibold text-orange-700">{{ $achievement->competition->level->name }}</span>
                     </div>
                     <a href="{{ route('student.achievements.show', $achievement) }}" class="text-lg font-semibold text-gray-800 hover:text-orange-600">

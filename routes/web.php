@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CompetitionCategoryController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FacultyController;
 use App\Http\Controllers\Admin\LecturerController;
 use App\Http\Controllers\Admin\LevelController;
@@ -16,6 +17,7 @@ Route::get('/', function () {
 });
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('faculties', FacultyController::class)->except('show');
     Route::resource('study-programs', StudyProgramController::class)->except('show');
     Route::resource('levels', LevelController::class)->except('show');

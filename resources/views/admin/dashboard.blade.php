@@ -33,4 +33,32 @@
             <p class="mt-2 text-3xl font-bold">{{ $firstPlacePercentage }}%</p>
         </section>
     </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+        @include('admin.dashboard-chart', [
+            'id' => 'chart-year',
+            'title' => 'Prestasi per tahun',
+            'note' => $selectedYear ? 'Tahun '.$selectedYear.' ditandai dengan warna penuh.' : null,
+            'counts' => $achievementsPerYear,
+            'class' => 'lg:col-span-2',
+        ])
+        @include('admin.dashboard-chart', [
+            'id' => 'chart-level',
+            'title' => 'Prestasi per tingkat',
+            'note' => null,
+            'counts' => $achievementsPerLevel,
+            'class' => '',
+        ])
+        @include('admin.dashboard-chart', [
+            'id' => 'chart-faculty',
+            'title' => 'Prestasi per fakultas',
+            'note' => 'Tim lintas fakultas dihitung di setiap fakultas anggotanya.',
+            'counts' => $achievementsPerFaculty,
+            'class' => '',
+        ])
+    </div>
+
+    @push('scripts')
+        @vite('resources/js/dashboard.js')
+    @endpush
 @endsection

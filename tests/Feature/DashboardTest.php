@@ -82,8 +82,8 @@ class DashboardTest extends TestCase
 
         $this->actingAs($this->admin)->get(route('admin.dashboard'))
             ->assertViewHas('achievementsPerFaculty', fn ($counts) => $counts->filter()->all() === [
-                'School of Information Technology' => 1,
-                'School of Creative Industry' => 1,
+                'SIF' => 1,
+                'SCI' => 1,
             ]);
     }
 

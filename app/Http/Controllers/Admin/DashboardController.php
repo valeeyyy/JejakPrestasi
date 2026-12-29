@@ -51,7 +51,7 @@ class DashboardController extends Controller
     private function countPerFaculty(Collection $achievements): Collection
     {
         return Faculty::orderBy('id')->get()->mapWithKeys(fn ($faculty) => [
-            $faculty->name => $achievements
+            $faculty->code => $achievements
                 ->filter(fn ($achievement) => $achievement->students->contains('studyProgram.faculty_id', $faculty->id))
                 ->count(),
         ]);
